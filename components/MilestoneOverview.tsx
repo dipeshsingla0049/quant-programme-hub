@@ -159,7 +159,7 @@ export function MilestoneCards() {
 
 /** All milestone windows on one axis from the programme start to the last end date. */
 export function MilestoneTimeline() {
-  const last = MILESTONES.reduce((d, m) => (m.end && m.end > d ? m.end : d), PROGRAMME_START);
+  const last = [...MILESTONES.map((m) => m.end), ASI_POWERPOOL.end].reduce<string>((d, e) => (e && e > d ? e : d), PROGRAMME_START);
   const days = Math.round((Date.parse(last) - Date.parse(PROGRAMME_START)) / 86_400_000) + 1;
   const pct = (day: string) => ((Date.parse(day) - Date.parse(PROGRAMME_START)) / 86_400_000 / days) * 100;
   const ticks: string[] = [];
@@ -200,6 +200,21 @@ export function MilestoneTimeline() {
             </div>
           );
         })}
+        {/* The ASI PowerPool contest: shown on the timeline, though it has no leaderboard. */}
+        <div className="grid items-center gap-x-4 gap-y-1.5 sm:grid-cols-[10rem_1fr]">
+          <Link href={`/${ASI_POWERPOOL.id}`} className="text-sm text-fg hover:text-gold">
+            ASI PowerPool Challenge
+          </Link>
+          <div className="relative h-7 rounded bg-panel-2">
+            <div
+              className="absolute inset-y-0 flex items-center overflow-hidden rounded bg-gold/20 px-2 text-[11px] font-medium text-gold"
+              style={{ left: `${pct(ASI_POWERPOOL.start)}%`, width: `${pct(addDays(ASI_POWERPOOL.end, 1)) - pct(ASI_POWERPOOL.start)}%` }}
+            >
+              <span className="truncate">{formatDayRange(ASI_POWERPOOL.start, ASI_POWERPOOL.end)}</span>
+            </div>
+            <TodayMarker from={PROGRAMME_START} days={days} label={false} />
+          </div>
+        </div>
       </div>
 
       {/* Date axis, aligned with the bars. */}
