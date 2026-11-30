@@ -1,7 +1,7 @@
 # Quant Research Hub
 
 Central platform for the Newton School of Technology × WorldQuant BRAIN quant programme:
-the November milestones with daily standings, rewards and activities.
+the December milestones with daily standings, rewards and activities.
 
 Built with Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS v4. The site is static:
 it changes only when a new daily report is imported and the site is rebuilt.
@@ -19,7 +19,7 @@ npm run typecheck
 
 | Route | What it shows |
 | --- | --- |
-| `/` | November milestones (cards and timeline), other opportunities |
+| `/` | December milestones (cards and timeline), other opportunities |
 | `/weekly-baseline` | **Baseline to Stay**: minimum every week to keep your account (4 days, 1,500 simulations, ≤ 4 fields and ≤ 8 operators per alpha, avg prod corr < 0.8, all on that week's alphas only). A fresh start from 22 Nov: week 1 is 22–28 Nov, then every 7 days. Green completed this period, blue on track, yellow at risk, red very behind or breaking a rule |
 | `/20-day-challenge` | **$120 Challenge**: submit on 20 different days by 31 Dec. Green eligible, blue on track, red not eligible right now, grey not started |
 | `/low-corr-sprint` | **Low-Corr Sprint ($50 Challenge)**: 7–21 Nov. Everyone with 2+ alphas ranked by lowest avg prod corr, top 10 in gold; 10 alphas needed to be eligible for $50 |
