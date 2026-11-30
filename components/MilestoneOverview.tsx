@@ -71,7 +71,7 @@ function ContestCard() {
       <div className="min-h-5 flex-1" />
       <p className="mt-5 text-xs font-medium text-muted">{c.note}</p>
       <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-gold">
-        See prizes and rules
+        See the leaderboard
         <ArrowRight size={14} className="transition group-hover:translate-x-0.5" />
       </span>
     </Link>

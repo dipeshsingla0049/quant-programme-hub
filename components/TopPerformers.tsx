@@ -1,5 +1,5 @@
 import { formatInt, formatMetric, initials } from "@/lib/format";
-import { topPerformersByCampus } from "@/lib/standings";
+import { asiTopByCampus } from "@/lib/asiPowerpool";
 
 /** Gold, silver, bronze for places 1 to 3. */
 const MEDAL = [
@@ -9,14 +9,15 @@ const MEDAL = [
 ];
 
 /**
- * Top 3 researchers on each campus, by alphas submitted since 7 Nov, within the limits.
+ * Top 3 researchers on each campus in the ASI Region Thematic PowerPool Challenge:
+ * most ASI PowerPool alphas since 28 Nov, ties to the lower average production correlation.
  * Below lg the campuses sit side by side in a swipeable row, so the section stays one card tall.
  */
 export function TopPerformers() {
-  const campuses = topPerformersByCampus(3);
+  const campuses = asiTopByCampus(3);
   return (
     <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0">
-      {campuses.map(({ campus, eligible, top }) => (
+      {campuses.map(({ campus, ranked, top }) => (
         <section
           key={campus.id}
           aria-label={`${campus.short} top performers`}
@@ -49,20 +50,20 @@ export function TopPerformers() {
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className={`text-lg font-semibold tabular-nums sm:text-xl ${medal.text}`}>{formatInt(r.submissions)}</p>
-                      <p className="text-[10px] uppercase tracking-wide text-dim">alphas</p>
+                      <p className={`text-lg font-semibold tabular-nums sm:text-xl ${medal.text}`}>{formatInt(r.ppAlphas)}</p>
+                      <p className="text-[10px] uppercase tracking-wide text-dim">ASI PP alphas</p>
                     </div>
                   </li>
                 );
               })}
             </ol>
           ) : (
-            <p className="mt-4 text-sm text-muted">No one within the limits yet.</p>
+            <p className="mt-4 text-sm text-muted">No ASI PowerPool alphas yet.</p>
           )}
 
           <div className="min-h-3 flex-1" />
           <p className="mt-3 text-[11px] tabular-nums text-muted sm:mt-4 sm:text-xs">
-            {eligible} {eligible === 1 ? "researcher" : "researchers"} within the limits
+            {ranked} {ranked === 1 ? "researcher" : "researchers"} with ASI PowerPool alphas
           </p>
         </section>
       ))}
