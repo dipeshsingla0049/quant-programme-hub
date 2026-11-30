@@ -25,8 +25,8 @@ export const ASI_POWERPOOL: Contest = {
   badge: "New contest",
   start: "2026-11-28",
   end: "2026-12-20",
-  reward: "$200",
-  rewardDetail: "for 1st · prizes down to 20th place",
+  reward: "$1,000",
+  rewardDetail: "prize pool · $200 for 1st, prizes down to 20th place",
   goal: "Submit the most ASI Region Thematic PowerPool alphas. This is your next milestone and your path to the QRAP course next semester: top performers will be picked from here.",
   note: "Only submissions from 28 Nov onwards count.",
   prizes: [
