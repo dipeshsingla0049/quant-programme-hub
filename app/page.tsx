@@ -49,7 +49,8 @@ export default async function HomePage() {
               November milestones
             </h2>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-              Three milestones run from 7 November. Each has its own window, rules and reward. Standings update
+              Baseline to Stay and the $120 Challenge run from November, and the ASI Region Thematic PowerPool
+              Challenge runs 28 November to 20 December. Each has its own window, rules and reward. Standings update
               daily from the BRAIN partnership report.
             </p>
           </div>

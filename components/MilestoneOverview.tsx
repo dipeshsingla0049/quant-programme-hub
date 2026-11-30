@@ -5,6 +5,7 @@ import { TodayMarker } from "@/components/TodayMarker";
 import { formatDay, formatDayRange } from "@/lib/format";
 import { BASELINE_START, MILESTONES, PERIOD_DAYS, PROGRAMME_START, type Milestone } from "@/lib/milestones";
 import { addDays, countOf, getStandings, ruleTarget } from "@/lib/standings";
+import { ASI_POWERPOOL } from "@/lib/contests";
 
 /** One line on where things stand, for the milestone's card. */
 function liveLine(m: Milestone): React.ReactNode {
@@ -31,10 +32,56 @@ function liveLine(m: Milestone): React.ReactNode {
   );
 }
 
+/** Milestones whose card the landing page no longer shows (their pages stay). */
+const HIDDEN_CARDS = new Set<string>(["low-corr-sprint"]);
+
+/** The card for a contest the site shows but doesn't track (no leaderboard). */
+function ContestCard() {
+  const c = ASI_POWERPOOL;
+  return (
+    <Link
+      href={`/${c.id}`}
+      className="group flex flex-col rounded-2xl border border-gold/40 bg-gold/[0.05] p-6 transition hover:border-gold/70 sm:p-7"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight text-fg">
+          {c.name} <MilestoneBadge badge={{ text: c.badge, tone: "gold" }} />
+        </h3>
+        <span className="rounded border border-line-2 bg-panel-2 px-2 py-0.5 text-[11px] tabular-nums text-muted">
+          {formatDayRange(c.start, c.end)}
+        </span>
+      </div>
+
+      <p className="mt-5 flex items-center gap-2 text-4xl font-semibold tracking-tight text-gold">
+        <Trophy size={24} />
+        {c.reward}
+      </p>
+      <p className="mt-1 text-sm text-muted">{c.rewardDetail}</p>
+
+      <p className="mt-5 text-[15px] leading-snug text-fg">{c.goal}</p>
+      <ul className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm">
+        {c.criteria.map((r) => (
+          <li key={r.label} className="flex gap-3">
+            <span className="w-16 shrink-0 tabular-nums text-gold">{r.target}</span>
+            <span className="text-muted">{r.label}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="min-h-5 flex-1" />
+      <p className="mt-5 text-xs font-medium text-muted">{c.note}</p>
+      <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-gold">
+        See prizes and rules
+        <ArrowRight size={14} className="transition group-hover:translate-x-0.5" />
+      </span>
+    </Link>
+  );
+}
+
 export function MilestoneCards() {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
-      {MILESTONES.map((m) => {
+      {MILESTONES.filter((m) => !HIDDEN_CARDS.has(m.id)).map((m) => {
         const stakes = !!m.stakes;
         // A milestone that has ended turns teal, the site's colour for "completed".
         const ended = getStandings(m.id).final;
@@ -105,6 +152,7 @@ export function MilestoneCards() {
           </Link>
         );
       })}
+      <ContestCard />
     </div>
   );
 }

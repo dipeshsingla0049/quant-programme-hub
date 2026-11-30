@@ -1,0 +1,51 @@
+/**
+ * Contests announced in the programme that the site shows but doesn't track:
+ * the BRAIN partnership report has no column for them, so there is no
+ * leaderboard, only the details. Dates are calendar days in IST, inclusive.
+ */
+export interface Contest {
+  /** Also the page route: /<id>. */
+  id: string;
+  name: string;
+  badge: string;
+  start: string;
+  end: string;
+  /** Big reward line on the card. */
+  reward: string;
+  rewardDetail: string;
+  goal: string;
+  note: string;
+  prizes: { place: string; amount: string }[];
+  criteria: { target: string; label: string; detail: string }[];
+}
+
+export const ASI_POWERPOOL: Contest = {
+  id: "asi-powerpool-challenge",
+  name: "ASI Region Thematic PowerPool Challenge",
+  badge: "New contest",
+  start: "2026-11-28",
+  end: "2026-12-20",
+  reward: "$200",
+  rewardDetail: "for 1st · prizes down to 20th place",
+  goal: "Submit the most ASI Region Thematic PowerPool alphas. This is your next milestone: top performers will be picked from here.",
+  note: "Only submissions from 28 Nov onwards count.",
+  prizes: [
+    { place: "1st", amount: "$200" },
+    { place: "2nd", amount: "$150" },
+    { place: "3rd", amount: "$100" },
+    { place: "4th–10th", amount: "$50 each" },
+    { place: "11th–20th", amount: "$25 each" },
+  ],
+  criteria: [
+    {
+      target: "< 0.75",
+      label: "average production correlation",
+      detail: "Across all the alphas you submit. Build unique ideas, don't just tweak the same alpha.",
+    },
+    {
+      target: "≥ 10,000",
+      label: "simulations during the contest",
+      detail: "Any region counts, from 28 Nov to 20 Dec.",
+    },
+  ],
+};
