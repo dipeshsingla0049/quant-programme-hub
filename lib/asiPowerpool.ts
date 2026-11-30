@@ -11,7 +11,7 @@
  */
 import raw from "@/data/asi-powerpool";
 import type { RawReport } from "./reports";
-import type { Check, Group, Standing } from "./standings";
+import type { Check, Group, OpenPrize, Standing } from "./standings";
 import { CAMPUSES } from "./standings";
 import type { UserTier } from "./types";
 
@@ -34,14 +34,23 @@ export interface AsiRow {
 
 export const LIMITS = { prodCorr: 0.75, simulations: 10_000, aqp: 3, aqpCorr: 0.6 } as const;
 
+/** Prize places: 1st $200, 2nd $150, 3rd $100, 4th–10th $50 each, 11th–20th $25 each. */
+const PRIZE_BANDS: OpenPrize[] = [
+  { from: 1, to: 1, amount: "$200" },
+  { from: 2, to: 2, amount: "$150" },
+  { from: 3, to: 3, amount: "$100" },
+  { from: 4, to: 10, amount: "$50" },
+  { from: 11, to: 20, amount: "$25" },
+];
+
 /** Prize for a place, 1-based; null outside the top 20. */
 export function prizeFor(place: number): string | null {
-  if (place === 1) return "$200";
-  if (place === 2) return "$150";
-  if (place === 3) return "$100";
-  if (place <= 10) return "$50";
-  if (place <= 20) return "$25";
-  return null;
+  return PRIZE_BANDS.find((b) => place >= b.from && place <= b.to)?.amount ?? null;
+}
+
+/** The prize places no one holds when `taken` people qualify, band by band. */
+function openPrizes(taken: number): OpenPrize[] {
+  return PRIZE_BANDS.filter((b) => b.to > taken).map((b) => ({ ...b, from: Math.max(b.from, taken + 1) }));
 }
 
 function parse(report: RawReport): { date: string; rows: AsiRow[] } {
@@ -115,7 +124,7 @@ function checks(r: AsiRow): Check[] {
     { value: fmt(r.simulations), state: r.simulations >= LIMITS.simulations ? "pass" : "open" },
     { value: fmt(r.aqpTagged), state: r.aqpTagged >= LIMITS.aqp ? "pass" : "open" },
     r.usaAqpCorr === null
-      ? { value: "—", state: "na" }
+      ? { value: "—", state: "na", naReason: "no AQP-tagged USA alphas yet" }
       : { value: fmt(r.usaAqpCorr, 3), state: r.usaAqpCorr < LIMITS.aqpCorr ? "pass" : "fail" },
   ];
 }
@@ -170,35 +179,30 @@ export function asiGroups(): Group[] {
   const broke = asiRanked.filter(brokeRule);
   const noAlpha = (latest?.rows ?? []).filter((r) => r.ppAlphas === 0).sort((a, b) => a.name.localeCompare(b.name));
 
-  const ranked = [...qualified, ...notYet];
-  const rows = ranked.map((r, i) => {
+  // Qualified people hold the places, and the prizes, in order.
+  const placed = qualified.map((r, i) => {
     const place = i + 1;
-    if (i < qualified.length) {
-      const prize = prizeFor(place);
-      return standing(
-        r,
-        place,
-        prize ? `Qualified · in line for ${prize}${place > 3 ? " each" : ""}` : "Qualified · outside the top 20",
-        !!prize,
-      );
-    }
-    return standing(r, place, `${sentence(missing(r))}. Can't win until you meet all 3`);
+    const prize = prizeFor(place);
+    const s = standing(r, place, prize ? "Qualified" : "Qualified · outside the top 20", !!prize);
+    return prize ? { ...s, prize: { place, amount: prize } } : s;
   });
+  // Everyone else is numbered within their own group, so no one reads as 2nd place without qualifying.
+  const waiting = notYet.map((r, i) => standing(r, i + 1, `${sentence(missing(r))}. Can't win until you meet all 3`));
 
   return [
     {
       id: "top",
-      title: "Top 20 · all 3 criteria met · most ASI PowerPool alphas",
+      title: "Prize places · top 20 who meet all 3 criteria · most ASI PowerPool alphas",
       tone: "gold",
-      empty: "No one meets all 3 criteria yet.",
-      rows: rows.slice(0, Math.min(20, qualified.length)),
+      rows: placed.slice(0, 20),
+      openPrizes: openPrizes(qualified.length),
     },
-    { id: "rest", title: "All 3 criteria met · ranked 21 and below", tone: "plain", rows: rows.slice(20, qualified.length) },
+    { id: "rest", title: "All 3 criteria met · ranked 21 and below", tone: "plain", rows: placed.slice(20) },
     {
       id: "below-min",
-      title: "Not qualified yet · can't win until all 3 are met · most ASI PowerPool alphas",
+      title: "Not qualified yet · no prize place until all 3 are met · most ASI PowerPool alphas",
       tone: "yellow",
-      rows: rows.slice(qualified.length),
+      rows: waiting,
     },
     {
       id: "ruled-out",
