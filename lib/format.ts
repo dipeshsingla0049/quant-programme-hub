@@ -38,6 +38,13 @@ export function monthLabel(iso: string): string {
 }
 
 /** 18296 -> "18,296" */
+/** 1 → "1st", 2 → "2nd", 11 → "11th", 22 → "22nd". */
+export function ordinal(n: number): string {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+  return `${n}${suffix}`;
+}
+
 export function formatInt(n: number): string {
   return n.toLocaleString("en-US");
 }

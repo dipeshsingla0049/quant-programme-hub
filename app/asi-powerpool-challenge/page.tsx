@@ -89,9 +89,9 @@ export default function AsiPowerPoolPage() {
             </p>
             <Legend
               items={[
-                ["gold", "Top 20", "Most ASI PowerPool alphas among everyone who meets all 3 criteria. Prize places, $200 down to $25."],
+                ["gold", "Prize places", "The top 20 who meet all 3 criteria, by ASI PowerPool alphas: 1st $200, 2nd $150, 3rd $100, 4th–10th $50, 11th–20th $25. Places no one holds yet are shown as open."],
                 ["plain", "Qualified · ranked 21 and below", "All 3 criteria met, outside the top 20."],
-                ["yellow", "Not qualified yet", "Ranked by ASI PowerPool alphas, always below everyone qualified. Can't win until you reach 10,000 sims and 3 AQP USA alphas."],
+                ["yellow", "Not qualified yet", "Numbered by ASI PowerPool alphas within this group, below every prize place. Can't win until you reach 10,000 sims and 3 AQP USA alphas."],
                 ["red", "Broke a rule", "Avg prod corr 0.75 or higher, or AQP alphas' prod corr 0.6 or higher. Not ranked until it's back below."],
                 ["grey", "Not started", "No ASI PowerPool alphas yet."],
               ]}

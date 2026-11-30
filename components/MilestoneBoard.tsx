@@ -1,9 +1,34 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ordinal } from "@/lib/format";
 import type { Group, Tone } from "@/lib/standings";
 import { Avatar } from "./Avatar";
 import { CheckCircle, XCircle } from "./icons";
+
+/** Gold, silver and bronze for 1st to 3rd; the other prize places in deep gold. */
+const MEDAL_TEXT = ["text-gold", "text-silver", "text-bronze"];
+const MEDAL_PILL = ["border-gold/50 bg-gold/15", "border-silver/45 bg-silver/10", "border-bronze/45 bg-bronze/10"];
+
+/** "1st" over a "$200" pill, or "4th–10th" over "$50 each" for an open band. */
+function PrizePlace({ from, to = from, amount, open = false }: { from: number; to?: number; amount: string; open?: boolean }) {
+  const medal = from === to && from <= 3 ? from - 1 : -1;
+  return (
+    <div className="flex flex-col items-start gap-1 whitespace-nowrap">
+      <span className={`text-sm font-bold ${open ? "text-dim" : (MEDAL_TEXT[medal] ?? "text-gold-deep")}`}>
+        {from === to ? ordinal(from) : `${ordinal(from)}–${ordinal(to)}`}
+      </span>
+      <span
+        className={`rounded-md border px-1.5 py-px text-[11px] font-semibold tabular-nums ${
+          open ? "border-dashed border-line-2 text-dim" : `${MEDAL_PILL[medal] ?? "border-gold/40 bg-amber-bright/15"} ${MEDAL_TEXT[medal] ?? "text-gold-deep"}`
+        }`}
+      >
+        {amount}
+        {from !== to && " each"}
+      </span>
+    </div>
+  );
+}
 
 export interface BoardColumn {
   label: string;
@@ -127,8 +152,10 @@ export function MilestoneBoard({
           </thead>
           {shownGroups.map((g, gi) => {
             const total = groups[gi].rows.length;
+            // Open prize places are listed only when not searching, on ranked boards.
+            const openPrizes = ranked && !q ? (g.openPrizes ?? []) : [];
             // Hide empty groups while searching, and empty groups with no empty-state text always.
-            if (!g.rows.length && (q || !g.empty)) return null;
+            if (!g.rows.length && !openPrizes.length && (q || !g.empty)) return null;
             const tone = TONE[g.tone];
             const collapsible = g.tone === "grey" && !q && g.rows.length > 0;
             const open = !collapsible || opened.has(g.id);
@@ -154,7 +181,7 @@ export function MilestoneBoard({
                     )}
                   </th>
                 </tr>
-                {!g.rows.length && (
+                {!g.rows.length && !openPrizes.length && (
                   <tr className="border-b border-line">
                     <td colSpan={colCount} className={`border-l-4 px-4 py-5 text-sm text-muted ${tone.edge}`}>
                       {g.empty}
@@ -166,12 +193,12 @@ export function MilestoneBoard({
                     <tr key={s.alias} className={`border-b border-l-4 border-line last:border-b-0 ${tone.edge}`}>
                       {ranked && (
                         <td className={`px-4 py-3 tabular-nums ${g.tone === "gold" ? "font-bold text-gold-deep" : "text-dim"}`}>
-                          {s.position ?? "—"}
+                          {s.prize ? <PrizePlace from={s.prize.place} amount={s.prize.amount} /> : (s.position ?? "—")}
                         </td>
                       )}
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <Avatar name={s.name} rank={s.position === 1 ? 1 : 0} />
+                          <Avatar name={s.name} rank={g.tone === "gold" && s.position === 1 ? 1 : 0} />
                           <div className="min-w-0">
                             <div
                               className={`truncate ${
@@ -180,7 +207,7 @@ export function MilestoneBoard({
                             >
                               {s.name}
                               {g.tone === "gold" && (
-                                <span role="img" aria-label="top 10" className="ml-1.5">
+                                <span role="img" aria-label="prize place" className="ml-1.5">
                                   🏆
                                 </span>
                               )}
@@ -214,7 +241,7 @@ export function MilestoneBoard({
                           <td key={col.label} className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
                             {c.state === "na" ? (
                               <span className="text-dim">
-                                —<span className="sr-only">not checked yet, no alphas</span>
+                                —<span className="sr-only">not checked yet, {c.naReason ?? "no alphas"}</span>
                               </span>
                             ) : (
                               <span className={`inline-flex items-center gap-1.5 ${c.state === "pass" ? "text-fg" : "text-rose"}`}>
@@ -252,6 +279,20 @@ export function MilestoneBoard({
                       </td>
                     </tr>
                   ))}
+                {openPrizes.map((p) => {
+                  const count = p.to - p.from + 1;
+                  return (
+                    <tr key={`open-${p.from}`} className={`border-b border-l-4 border-line last:border-b-0 ${tone.edge}`}>
+                      <td className="px-4 py-3">
+                        <PrizePlace from={p.from} to={p.to} amount={p.amount} open />
+                      </td>
+                      <td colSpan={colCount - 1} className="px-4 py-3 text-sm text-muted">
+                        <span className="font-medium text-fg">{count === 1 ? "Open" : `${count} places open`}</span> · meet
+                        all 3 criteria to claim {count === 1 ? "it" : "one"}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             );
           })}

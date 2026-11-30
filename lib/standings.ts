@@ -153,6 +153,8 @@ export interface Check {
    * to check yet (no alphas).
    */
   state: "pass" | "fail" | "open" | "na";
+  /** Why an "na" check isn't judged; defaults to "no alphas". */
+  naReason?: string;
 }
 
 export type Tone = "green" | "blue" | "yellow" | "red" | "gold" | "plain" | "grey";
@@ -176,6 +178,15 @@ export interface Standing {
   good: boolean;
   /** Baseline board from period 2: did they meet the previous period's baseline? */
   lastPeriod: "met" | "missed" | null;
+  /** A prize place held right now: shown as "1st · $200" in the # column. */
+  prize?: { place: number; amount: string };
+}
+
+/** Prize places nobody holds yet, e.g. 4th–10th at $50 each with 7 open. */
+export interface OpenPrize {
+  from: number;
+  to: number;
+  amount: string;
 }
 
 export interface Group {
@@ -185,6 +196,8 @@ export interface Group {
   /** Shown when the group has no one. Groups without it are hidden when empty. */
   empty?: string;
   rows: Standing[];
+  /** Unclaimed prize places, listed after the rows. */
+  openPrizes?: OpenPrize[];
 }
 
 export interface MilestoneStandings {
