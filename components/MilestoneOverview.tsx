@@ -81,6 +81,7 @@ function ContestCard() {
 export function MilestoneCards() {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
+      <ContestCard />
       {MILESTONES.filter((m) => !HIDDEN_CARDS.has(m.id)).map((m) => {
         const stakes = !!m.stakes;
         // A milestone that has ended turns teal, the site's colour for "completed".
@@ -152,7 +153,6 @@ export function MilestoneCards() {
           </Link>
         );
       })}
-      <ContestCard />
     </div>
   );
 }
