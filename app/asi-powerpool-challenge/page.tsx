@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
 import { Trophy } from "@/components/icons";
 import { ASI_POWERPOOL as c } from "@/lib/contests";
-import { formatDayRange } from "@/lib/format";
+import { formatDay, formatDayRange } from "@/lib/format";
+import { MilestoneBoard } from "@/components/MilestoneBoard";
+import { Legend } from "@/components/MilestoneView";
+import { asiGroups, asiReportDate, asiSummary } from "@/lib/asiPowerpool";
 
 export const metadata: Metadata = { title: c.name };
 
 export default function AsiPowerPoolPage() {
+  const summary = asiSummary();
   return (
     <>
       <PageHeader
@@ -67,11 +71,49 @@ export default function AsiPowerPoolPage() {
         </div>
       </section>
 
-      <section className="pb-20">
-        <p className="rounded-xl border border-dashed border-line-2 bg-panel/40 px-5 py-6 text-sm leading-relaxed text-muted">
-          There is no leaderboard for this contest on the site yet: the daily BRAIN partnership report doesn't show
-          how many of your alphas are ASI Region Thematic PowerPool alphas. Check your submissions on BRAIN.
-        </p>
+      <section id="standings" aria-labelledby="board-title" className="scroll-mt-24 pb-20">
+        <h2 id="board-title" className="text-2xl font-semibold tracking-tight text-fg sm:text-[28px]">
+          Leaderboard
+        </h2>
+        {!asiReportDate ? (
+          <p className="mt-6 rounded-xl border border-dashed border-line-2 bg-panel/40 px-5 py-10 text-center text-muted">
+            The first standings appear with the first ASI PowerPool report.
+          </p>
+        ) : (
+          <>
+            <p className="mt-2 mb-6 text-sm leading-relaxed text-muted">
+              Standings with data up to {formatDay(asiReportDate, true)}, counting from 28 Nov. Ranked by ASI PowerPool
+              alphas; a tie goes to the lower average production correlation of all your alphas.{" "}
+              {summary.ranked} ranked · {summary.qualified} meet all 3 criteria so far. Search your name to see exactly what
+              you still need.
+            </p>
+            <Legend
+              items={[
+                ["gold", "Top 20", "Most ASI PowerPool alphas among everyone who meets all 3 criteria. Prize places, $200 down to $25."],
+                ["plain", "Qualified · ranked 21 and below", "All 3 criteria met, outside the top 20."],
+                ["yellow", "Not qualified yet", "Ranked by ASI PowerPool alphas, always below everyone qualified. Can't win until you reach 10,000 sims and 3 AQP USA alphas."],
+                ["red", "Broke a rule", "Avg prod corr 0.75 or higher, or AQP alphas' prod corr 0.6 or higher. Not ranked until it's back below."],
+                ["grey", "Not started", "No ASI PowerPool alphas yet."],
+              ]}
+            />
+            <MilestoneBoard
+              groups={asiGroups()}
+              ranked
+              scoreLabel="ASI PP alphas"
+              columns={[
+                { label: "Avg prod corr", target: "< 0.75" },
+                { label: "Simulations", target: "≥ 10,000", of: 10_000 },
+                { label: "AQP USA alphas", target: "≥ 3", of: 3 },
+                { label: "AQP prod corr", target: "< 0.6" },
+              ]}
+              lastPeriodLabel={null}
+            />
+            <p className="mt-4 text-xs leading-relaxed text-dim">
+              The report gives the average production correlation of your AQP-tagged USA alphas, so the site checks that
+              average; each of the 3 must be below 0.6, so check every alpha on BRAIN.
+            </p>
+          </>
+        )}
       </section>
     </>
   );

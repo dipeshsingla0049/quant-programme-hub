@@ -6,6 +6,7 @@ import { Terminal } from "./icons";
 
 const NAV = [
   { href: "/", label: "Home" },
+  { href: "/asi-powerpool-challenge", label: "ASI PP ($200)" },
   { href: "/weekly-baseline", label: "Baseline to Stay" },
   { href: "/20-day-challenge", label: "$120 Challenge" },
   { href: "/low-corr-sprint", label: "Low-Corr Sprint ($50)" },

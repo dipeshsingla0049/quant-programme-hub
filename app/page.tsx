@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { TopPerformers } from "@/components/TopPerformers";
 import { getRewardsProgramme } from "@/lib/data";
 import { formatDay } from "@/lib/format";
-import { latestReportDate } from "@/lib/standings";
+import { asiReportDate } from "@/lib/asiPowerpool";
 
 const OPPORTUNITY_ICON: Record<Opportunity["id"], typeof MapPin> = {
   "goa-trip": MapPin,
@@ -26,14 +26,14 @@ export default async function HomePage() {
             <h1 id="top-title" className="text-4xl font-semibold tracking-tight text-fg sm:text-5xl">
               Top performers
             </h1>
+            <p className="mt-2 text-sm font-medium text-gold">ASI Region Thematic PowerPool Challenge</p>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px]">
-              The top 3 on each campus by alphas submitted since 7 November, ties broken by simulations. Only
-              researchers within the limits count: average production correlation below 0.8, at most 4 data fields
-              and 8 operators per alpha.
+              The top 3 on each campus by ASI PowerPool alphas submitted since 28 November. A tie goes to the lower
+              average production correlation of all their alphas.
             </p>
           </div>
           <span className="rounded border border-line-2 bg-panel-2 px-2 py-0.5 text-[11px] tabular-nums text-muted">
-            {latestReportDate ? `Data up to ${formatDay(latestReportDate, true)}` : "First report: Nov 7"}
+            {asiReportDate ? `Data up to ${formatDay(asiReportDate, true)}` : "First report: Nov 28"}
           </span>
         </div>
         <div className="mt-6 sm:mt-8">

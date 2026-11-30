@@ -62,7 +62,7 @@ const SWATCH: Record<Tone, string> = {
 };
 
 /** What each colour on the board means. */
-function Legend({ items }: { items: [Tone, string, string][] }) {
+export function Legend({ items }: { items: [Tone, string, string][] }) {
   return (
     <ul className={`mb-6 grid gap-2 text-sm sm:grid-cols-2 ${items.length > 4 ? "xl:grid-cols-5" : "xl:grid-cols-4"}`}>
       {items.map(([tone, title, text]) => (

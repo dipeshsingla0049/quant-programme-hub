@@ -49,9 +49,16 @@ const KEEP = [
   "OperatorsPerAlpha",
   "DatafieldsPerAlpha",
   "SubmissionDays",
+  // Only in the ASI PowerPool / AQP report (--into=asi-powerpool).
+  "Alphas_ASI_PP",
+  "Alphas_AQP_tagged",
+  "USA_AQP_AvgProdCorr",
 ];
 // Missing from some reports: OperatorsPerAlpha on 9 Nov, SubmissionDays before 10 Nov.
 const OPTIONAL = new Set(["OperatorsPerAlpha", "SubmissionDays"]);
+/** Columns only the ASI PowerPool report has: silently skipped in the daily reports. */
+const CONTEST_ONLY = new Set(["Alphas_ASI_PP", "Alphas_AQP_tagged", "USA_AQP_AvgProdCorr"]);
+for (const c of CONTEST_ONLY) OPTIONAL.add(c);
 const TEXT = new Set(["UserAlias", "UserTypeLabel", "FirstName", "LastName", "UniversityName"]);
 const PROGRAMME_START = "2026-11-07";
 
@@ -119,7 +126,7 @@ const columns = header.map((h) => h.trim());
 const missing = KEEP.filter((k) => !columns.includes(k) && !OPTIONAL.has(k));
 if (missing.length) throw new Error(`The CSV is missing column(s): ${missing.join(", ")}`);
 const stored = KEEP.filter((k) => columns.includes(k));
-const skipped = KEEP.filter((k) => !columns.includes(k));
+const skipped = KEEP.filter((k) => !columns.includes(k) && !CONTEST_ONLY.has(k));
 if (skipped.length) console.warn(`Note: no ${skipped.join(", ")} column in this report. The site won't judge that rule.`);
 
 const date = reportDate();
