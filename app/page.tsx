@@ -41,12 +41,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* November milestones: what to do, by when, for what */}
+      {/* December milestones: what to do, by when, for what */}
       <section aria-labelledby="milestones-title" className="border-t border-line pb-20 pt-14 sm:pt-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 id="milestones-title" className="text-2xl font-semibold tracking-tight text-fg sm:text-[28px]">
-              November milestones
+              December milestones
             </h2>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
               Baseline to Stay and the $120 Challenge run from November, and the ASI Region Thematic PowerPool
@@ -65,7 +65,7 @@ export default async function HomePage() {
       <section className="border-t border-line pb-20 pt-20">
         <SectionHeading
           title="More opportunities"
-          subtitle="Beyond the November milestones."
+          subtitle="Beyond the December milestones."
         />
         <div className="grid gap-4 sm:grid-cols-2">
           {programme.opportunities.map((o) => {
