@@ -1,7 +1,6 @@
 {
   "_note": "Researchers left out of the site. `npm run import:report` drops these aliases from every report it imports. Re-import a report after editing this list.",
   "aliases": {
-    "AM90635": "Akhil Mishra",
     "AS47126": "Akhil Sharma",
     "AK87898": "Aniket Kumar",
     "AY49507": "Anshu Yadav",
