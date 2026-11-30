@@ -4,6 +4,7 @@ import { Trophy } from "@/components/icons";
 import { ASI_POWERPOOL as c } from "@/lib/contests";
 import { formatDay, formatDayRange } from "@/lib/format";
 import { MilestoneBoard } from "@/components/MilestoneBoard";
+import { Legend } from "@/components/MilestoneView";
 import { asiGroups, asiReportDate, asiSummary } from "@/lib/asiPowerpool";
 
 export const metadata: Metadata = { title: c.name };
@@ -86,6 +87,15 @@ export default function AsiPowerPoolPage() {
               {summary.ranked} ranked · {summary.qualified} meet all 3 criteria so far. Search your name to see exactly what
               you still need.
             </p>
+            <Legend
+              items={[
+                ["gold", "Top 20", "Most ASI PowerPool alphas among everyone who meets all 3 criteria. Prize places, $200 down to $25."],
+                ["plain", "Qualified · ranked 21 and below", "All 3 criteria met, outside the top 20."],
+                ["yellow", "Not qualified yet", "Ranked by ASI PowerPool alphas, always below everyone qualified. Can't win until you reach 10,000 sims and 3 AQP USA alphas."],
+                ["red", "Broke a rule", "Avg prod corr 0.75 or higher, or AQP alphas' prod corr 0.6 or higher. Not ranked until it's back below."],
+                ["grey", "Not started", "No ASI PowerPool alphas yet."],
+              ]}
+            />
             <MilestoneBoard
               groups={asiGroups()}
               ranked

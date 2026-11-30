@@ -136,65 +136,101 @@ const sentence = (parts: string[]) => {
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
-function standing(r: AsiRow, position: number | null): Standing {
-  const prize = position ? prizeFor(position) : null;
-  const ok = qualifies(r);
-  const needed = ok
-    ? prize
-      ? `Qualified · in line for ${prize}${position && position > 3 ? " each" : ""}`
-      : "Qualified · outside the top 20"
-    : position
-      ? `${sentence(missing(r))} ${prize ? `to win ${prize}` : "to qualify"}`
-      : "Submit an ASI PowerPool alpha to be ranked";
+/** A limit already broken: avg prod corr 0.75 or higher, or the AQP alphas' prod corr 0.6 or higher. */
+export function brokeRule(r: AsiRow): boolean {
+  return (r.avgProdCorr !== null && r.avgProdCorr >= LIMITS.prodCorr) || (r.usaAqpCorr !== null && r.usaAqpCorr >= LIMITS.aqpCorr);
+}
+
+function standing(r: AsiRow, position: number | null, needed: string, good = false): Standing {
   return {
     alias: r.alias,
     name: r.name,
     university: r.university,
     tier: r.tier,
     position,
-    score: position ? fmt(r.ppAlphas) : "0",
+    score: fmt(r.ppAlphas),
     checks: checks(r),
     flags: [],
     needed,
-    good: ok && !!prize,
+    good,
     lastPeriod: null,
   };
 }
 
-/** The leaderboard groups for MilestoneBoard. */
+/**
+ * The leaderboard groups for MilestoneBoard, like the Low-Corr Sprint's:
+ * everyone who meets all 3 criteria comes first (top 20 in gold, then the
+ * rest), then everyone still short of a target, by ASI PowerPool alphas;
+ * someone who broke a limit can't win right now, and people with no ASI
+ * PowerPool alpha yet sit at the bottom.
+ */
 export function asiGroups(): Group[] {
-  const ranked = asiRanked.map((r, i) => standing(r, i + 1));
-  const notYet = (latest?.rows ?? [])
-    .filter((r) => r.ppAlphas === 0)
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map((r) => standing(r, null));
+  const qualified = asiRanked.filter(qualifies);
+  const notYet = asiRanked.filter((r) => !qualifies(r) && !brokeRule(r));
+  const broke = asiRanked.filter(brokeRule);
+  const noAlpha = (latest?.rows ?? []).filter((r) => r.ppAlphas === 0).sort((a, b) => a.name.localeCompare(b.name));
+
+  const ranked = [...qualified, ...notYet];
+  const rows = ranked.map((r, i) => {
+    const place = i + 1;
+    if (i < qualified.length) {
+      const prize = prizeFor(place);
+      return standing(
+        r,
+        place,
+        prize ? `Qualified · in line for ${prize}${place > 3 ? " each" : ""}` : "Qualified · outside the top 20",
+        !!prize,
+      );
+    }
+    return standing(r, place, `${sentence(missing(r))}. Can't win until you meet all 3`);
+  });
+
   return [
     {
       id: "top",
-      title: "Prize places · top 20 by ASI PowerPool alphas",
+      title: "Top 20 · all 3 criteria met · most ASI PowerPool alphas",
       tone: "gold",
-      empty: "No ASI PowerPool alphas yet.",
-      rows: ranked.slice(0, 20),
+      empty: "No one meets all 3 criteria yet.",
+      rows: rows.slice(0, Math.min(20, qualified.length)),
     },
-    { id: "rest", title: "Ranked 21 and below", tone: "plain", rows: ranked.slice(20) },
-    { id: "not-started", title: "No ASI PowerPool alphas yet", tone: "grey", rows: notYet },
+    { id: "rest", title: "All 3 criteria met · ranked 21 and below", tone: "plain", rows: rows.slice(20, qualified.length) },
+    {
+      id: "below-min",
+      title: "Not qualified yet · can't win until all 3 are met · most ASI PowerPool alphas",
+      tone: "yellow",
+      rows: rows.slice(qualified.length),
+    },
+    {
+      id: "ruled-out",
+      title: "Broke a rule",
+      tone: "red",
+      rows: broke.map((r) => standing(r, null, `${sentence(missing(r))} to be ranked and win`)),
+    },
+    {
+      id: "not-started",
+      title: "No ASI PowerPool alphas yet",
+      tone: "grey",
+      rows: noAlpha.map((r) => standing(r, null, "Submit an ASI PowerPool alpha to be ranked")),
+    },
   ];
 }
 
 /** Counts for the page and card. */
 export function asiSummary() {
   return {
-    ranked: asiRanked.length,
+    ranked: asiRanked.filter((r) => !brokeRule(r)).length,
+    broke: asiRanked.filter(brokeRule).length,
     qualified: asiRanked.filter(qualifies).length,
     total: latest?.rows.length ?? 0,
     leader: asiRanked[0] ?? null,
   };
 }
 
-/** Top researchers per campus in this contest's ranking order. */
+/** Top researchers per campus in the board's order: qualified first, then not qualified yet; rule-breakers left out. */
 export function asiTopByCampus(n = 3) {
+  const order = [...asiRanked.filter(qualifies), ...asiRanked.filter((r) => !qualifies(r) && !brokeRule(r))];
   return CAMPUSES.map((campus) => {
-    const rows = asiRanked.filter((r) => campus.match.test(r.university));
+    const rows = order.filter((r) => campus.match.test(r.university));
     return { campus, ranked: rows.length, top: rows.slice(0, n) };
   });
 }
