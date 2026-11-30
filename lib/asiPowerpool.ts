@@ -123,11 +123,11 @@ function checks(r: AsiRow): Check[] {
 /** What's still missing to qualify, e.g. "needs 7,200 more simulations · 3 more AQP-tagged USA alphas". */
 function missing(r: AsiRow): string[] {
   const out: string[] = [];
-  if (r.simulations < LIMITS.simulations) out.push(`${fmt(LIMITS.simulations - r.simulations)} more simulations`);
-  if (r.aqpTagged < LIMITS.aqp) out.push(`${LIMITS.aqp - r.aqpTagged} more AQP-tagged USA ${LIMITS.aqp - r.aqpTagged === 1 ? "alpha" : "alphas"}`);
+  if (r.simulations < LIMITS.simulations) out.push(`${fmt(LIMITS.simulations - r.simulations)} more sims`);
+  if (r.aqpTagged < LIMITS.aqp) out.push(`${LIMITS.aqp - r.aqpTagged} more AQP USA ${LIMITS.aqp - r.aqpTagged === 1 ? "alpha" : "alphas"}`);
   const fixes: string[] = [];
-  if (r.avgProdCorr !== null && r.avgProdCorr >= LIMITS.prodCorr) fixes.push("avg prod corr must be below 0.75");
-  if (r.usaAqpCorr !== null && r.usaAqpCorr >= LIMITS.aqpCorr) fixes.push("AQP alphas' prod corr must be below 0.6");
+  if (r.avgProdCorr !== null && r.avgProdCorr >= LIMITS.prodCorr) fixes.push("avg prod corr below 0.75");
+  if (r.usaAqpCorr !== null && r.usaAqpCorr >= LIMITS.aqpCorr) fixes.push("AQP prod corr below 0.6");
   return [...(out.length ? [`needs ${out.join(" and ")}`] : []), ...fixes];
 }
 
