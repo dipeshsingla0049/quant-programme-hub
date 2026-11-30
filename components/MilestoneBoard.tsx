@@ -8,23 +8,27 @@ import { CheckCircle, XCircle } from "./icons";
 
 /** Gold, silver and bronze for 1st to 3rd; the other prize places in deep gold. */
 const MEDAL_TEXT = ["text-gold", "text-silver", "text-bronze"];
-const MEDAL_PILL = ["border-gold/50 bg-gold/15", "border-silver/45 bg-silver/10", "border-bronze/45 bg-bronze/10"];
+/** Solid fills with white text: each is at least 4.5:1 against white. */
+const MEDAL_FILL = ["bg-gold border-gold", "bg-silver border-silver", "bg-bronze border-bronze"];
 
-/** "1st" over a "$200" pill, or "4th–10th" over "$50 each" for an open band. */
+/** "1st" over a solid "💰 $200" badge, or "4th–10th" over an outlined "💰 $50 each" for an open band. */
 function PrizePlace({ from, to = from, amount, open = false }: { from: number; to?: number; amount: string; open?: boolean }) {
   const medal = from === to && from <= 3 ? from - 1 : -1;
   return (
-    <div className="flex flex-col items-start gap-1 whitespace-nowrap">
-      <span className={`text-sm font-bold ${open ? "text-dim" : (MEDAL_TEXT[medal] ?? "text-gold-deep")}`}>
+    <div className="flex flex-col items-start gap-1.5 whitespace-nowrap">
+      <span className={`text-base font-bold ${open ? "text-muted" : (MEDAL_TEXT[medal] ?? "text-gold-deep")}`}>
         {from === to ? ordinal(from) : `${ordinal(from)}–${ordinal(to)}`}
       </span>
       <span
-        className={`rounded-md border px-1.5 py-px text-[11px] font-semibold tabular-nums ${
-          open ? "border-dashed border-line-2 text-dim" : `${MEDAL_PILL[medal] ?? "border-gold/40 bg-amber-bright/15"} ${MEDAL_TEXT[medal] ?? "text-gold-deep"}`
+        className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-sm font-bold tabular-nums ${
+          open
+            ? "border-dashed border-gold/60 bg-panel text-gold-deep"
+            : `${MEDAL_FILL[medal] ?? "border-gold-deep bg-gold-deep"} text-white shadow-sm`
         }`}
       >
+        <span aria-hidden>💰</span>
         {amount}
-        {from !== to && " each"}
+        {from !== to && <span className="text-xs font-semibold">each</span>}
       </span>
     </div>
   );

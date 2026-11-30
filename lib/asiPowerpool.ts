@@ -183,7 +183,7 @@ export function asiGroups(): Group[] {
   const placed = qualified.map((r, i) => {
     const place = i + 1;
     const prize = prizeFor(place);
-    const s = standing(r, place, prize ? "Qualified" : "Qualified · outside the top 20", !!prize);
+    const s = standing(r, place, prize ? "Potential Winner" : "Qualified · outside the top 20", !!prize);
     return prize ? { ...s, prize: { place, amount: prize } } : s;
   });
   // Everyone else is numbered within their own group, so no one reads as 2nd place without qualifying.
