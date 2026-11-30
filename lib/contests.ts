@@ -27,7 +27,7 @@ export const ASI_POWERPOOL: Contest = {
   end: "2026-12-20",
   reward: "$200",
   rewardDetail: "for 1st · prizes down to 20th place",
-  goal: "Submit the most ASI Region Thematic PowerPool alphas. This is your next milestone: top performers will be picked from here.",
+  goal: "Submit the most ASI Region Thematic PowerPool alphas. This is your next milestone and your path to the QRAP course next semester: top performers will be picked from here.",
   note: "Only submissions from 28 Nov onwards count.",
   prizes: [
     { place: "1st", amount: "$200" },
@@ -46,6 +46,12 @@ export const ASI_POWERPOOL: Contest = {
       target: "≥ 10,000",
       label: "simulations during the contest",
       detail: "Any region counts, from 28 Nov to 20 Dec.",
+    },
+    {
+      target: "≥ 3",
+      label: "USA alphas tagged for AQP",
+      detail:
+        "At least 3 alphas in the USA region, each with production correlation below 0.6, tagged for the Alpha Quality Project (AQP) with proper descriptions in the December AQP format. This is the bare minimum for QRAP course eligibility.",
     },
   ],
 };
