@@ -2,6 +2,7 @@
 import type { RawReport } from "@/lib/reports";
 import r20261129 from "./2026-11-29.json";
 import r20261130 from "./2026-11-30.json";
+import r20261201 from "./2026-12-01.json";
 
-const reports = [r20261129, r20261130] as RawReport[];
+const reports = [r20261129, r20261130, r20261201] as RawReport[];
 export default reports;
