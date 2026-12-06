@@ -50,8 +50,9 @@ export default async function HomePage() {
             </h2>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
               Baseline to Stay and the $120 Challenge run from November, and the ASI Region Thematic PowerPool
-              Challenge runs 28 November to 20 December. Each has its own window, rules and reward. Standings update
-              daily from the BRAIN partnership report.
+              Challenge runs 28 November to 20 December. Each has its own window, rules and reward. The ASI
+              PowerPool standings update daily. The Baseline to Stay and $120 Challenge pages are no longer updated:
+              their rules still apply, so check your own BRAIN profile for your latest numbers.
             </p>
           </div>
         </div>

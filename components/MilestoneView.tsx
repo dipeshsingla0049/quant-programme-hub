@@ -1,11 +1,11 @@
 import { EligibilityCriteria } from "@/components/EligibilityCriteria";
-import { ArrowRight, Lock, Trophy } from "@/components/icons";
+import { ArrowRight, ArrowUpRight, Clock, Lock, Trophy } from "@/components/icons";
 import { MilestoneBadge } from "@/components/MilestoneBadge";
 import { MilestoneBoard, type BoardColumn } from "@/components/MilestoneBoard";
 import { PageHeader } from "@/components/PageHeader";
 import { WindowCountdown } from "@/components/WindowCountdown";
 import { formatDay, formatDayRange } from "@/lib/format";
-import { getMilestone, type MilestoneId, type Rule } from "@/lib/milestones";
+import { BRAIN_URL, getMilestone, type Milestone, type MilestoneId, type Rule } from "@/lib/milestones";
 import {
   countOf,
   getStandings,
@@ -75,6 +75,58 @@ export function Legend({ items }: { items: [Tone, string, string][] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * First thing on a frozen milestone's page: the standings won't be updated,
+ * check your own BRAIN profile, and the rules that still apply.
+ */
+function FrozenNotice({ m, asOf }: { m: Milestone; asOf: string | null }) {
+  return (
+    <section
+      aria-labelledby="frozen-title"
+      className="mb-10 rounded-2xl border-2 border-amber-bright/60 bg-amber-bright/10 p-6 sm:p-8"
+    >
+      <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold-deep">
+        <Clock size={14} /> This page is no longer updated
+      </p>
+      <h2 id="frozen-title" className="mt-2 max-w-3xl text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+        Check your own BRAIN profile for your latest numbers
+      </h2>
+      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted sm:text-[15px]">
+        The leaderboard on this page will not be updated again
+        {asOf ? <> and stays as it was with data up to {formatDay(asOf, true)}</> : null}. Your submission days,
+        simulations, correlations and alpha limits from now on are on your own profile on the BRAIN platform: track them
+        there yourself.
+      </p>
+      <a
+        href={BRAIN_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gold/60 bg-gold/10 px-4 text-sm font-semibold text-gold transition hover:bg-gold/20"
+      >
+        Open your BRAIN profile <ArrowUpRight size={14} />
+      </a>
+
+      <div className="mt-8 border-t border-amber-bright/40 pt-6">
+        <h3 className="text-lg font-semibold text-fg">The rules still apply. Keep these in mind:</h3>
+        <p className="mt-1 text-sm text-muted">{m.goal}</p>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {m.rules.map((r) => (
+            <li key={r.metric} className="rounded-lg border border-line-2 bg-ink/60 p-4">
+              <p className="whitespace-nowrap text-2xl tabular-nums text-gold">{ruleTarget(r)}</p>
+              <p className="mt-1 text-sm leading-snug text-fg">{r.label}</p>
+            </li>
+          ))}
+        </ul>
+        <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-fg marker:text-gold">
+          {m.frozen!.reminders.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -235,8 +287,22 @@ export function MilestoneView({ id }: { id: MilestoneId }) {
           </>
         }
         description={m.summary}
-        meta={s.asOf ? (s.final ? <>Final standings with data up to {formatDay(s.asOf, true)}.</> : <>Standings with data up to {formatDay(s.asOf, true)}. Updated daily.</>) : <>Standings update daily from 7 Nov.</>}
+        meta={
+          m.frozen ? (
+            <>{s.asOf ? <>Last standings with data up to {formatDay(s.asOf, true)}. </> : null}Not updated any more.</>
+          ) : s.asOf ? (
+            s.final ? (
+              <>Final standings with data up to {formatDay(s.asOf, true)}.</>
+            ) : (
+              <>Standings with data up to {formatDay(s.asOf, true)}. Updated daily.</>
+            )
+          ) : (
+            <>Standings update daily from 7 Nov.</>
+          )
+        }
       />
+
+      {m.frozen && <FrozenNotice m={m} asOf={s.asOf} />}
 
       <JumpLinks
         links={[
@@ -267,7 +333,7 @@ export function MilestoneView({ id }: { id: MilestoneId }) {
             <p className="mt-2 text-sm text-fg">{m.rewardDetail}</p>
           </Fact>
         )}
-        <Fact label={s.final && m.board === "ranked" ? "Result" : "Right now"}>{now}</Fact>
+        <Fact label={s.final && m.board === "ranked" ? "Result" : m.frozen && s.asOf ? `Last update · ${formatDay(s.asOf)}` : "Right now"}>{now}</Fact>
       </section>
 
       {winnersList.length > 0 && (
@@ -333,7 +399,7 @@ export function MilestoneView({ id }: { id: MilestoneId }) {
 
       <section id="standings" aria-labelledby="standings-title" className="mt-16 scroll-mt-40 2xl:scroll-mt-24">
         <h2 id="standings-title" className="text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-          Leaderboard
+          {m.frozen ? "Last leaderboard (not updated)" : "Leaderboard"}
         </h2>
         {!s.asOf ? (
           <p className="mt-6 rounded-xl border border-dashed border-line-2 bg-panel/40 px-5 py-10 text-center text-muted">
@@ -344,7 +410,11 @@ export function MilestoneView({ id }: { id: MilestoneId }) {
             <p className="mt-2 mb-6 text-sm text-muted">
               {s.final ? "Final standings" : "Standings"} with data up to {formatDay(s.asOf, true)}.
               {m.board === "weekly" && period && <> Week {period.number} ({formatDayRange(period.start, period.end)}) so far.</>}{" "}
-              {s.final ? "Search your name to find your final place." : "Search your name to see exactly what you still need."}
+              {s.final
+                ? "Search your name to find your final place."
+                : m.frozen
+                  ? "This leaderboard is not updated any more: search your name to see where you stood then, and check your own BRAIN profile for where you stand now."
+                  : "Search your name to see exactly what you still need."}
             </p>
             <Legend items={legend} />
             <MilestoneBoard

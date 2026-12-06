@@ -11,6 +11,12 @@ import { ASI_POWERPOOL } from "@/lib/contests";
 function liveLine(m: Milestone): React.ReactNode {
   const s = getStandings(m.id);
   if (!s.asOf) return "Standings from the first daily report";
+  if (m.frozen)
+    return (
+      <span className="text-gold-deep">
+        Not updated any more (last data {formatDay(s.asOf)}). Check your own BRAIN profile for your latest numbers.
+      </span>
+    );
   if (m.ranking) return s.final ? <span className="text-teal">Ended · {countOf(s, "top")} winners named · see the results</span> : `Are you in the top ${m.ranking.winners}?`;
   const [green, onTrack, atRisk, red] = ["green", "ontrack", "atrisk", "red"].map((g) => countOf(s, g));
   const weekly = m.board === "weekly";
