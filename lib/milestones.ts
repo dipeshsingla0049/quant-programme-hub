@@ -109,7 +109,16 @@ export interface Milestone {
    * ranked: everyone with minAlphas ranked, top places gold, then grey groups.
    */
   board: "weekly" | "target" | "ranked";
+  /**
+   * Set when the site stops updating this milestone's standings. The page then
+   * says so first, points researchers to their own BRAIN profile, and restates
+   * the rules that still apply, with these extra reminders.
+   */
+  frozen?: { reminders: string[] };
 }
+
+/** Where researchers check their own, current numbers once a page is frozen. */
+export const BRAIN_URL = "https://platform.worldquantbrain.com";
 
 const AVERAGE_NOTE =
   "The report gives an average per alpha, so the site checks your average. One alpha over the limit still breaks the rule: check each alpha on BRAIN.";
@@ -182,6 +191,14 @@ export const MILESTONES: Milestone[] = [
       { ...maxOperators, note: `Only alphas submitted in the current week count. ${AVERAGE_NOTE}` },
     ],
     board: "weekly",
+    frozen: {
+      reminders: [
+        "Every week runs Sunday to Saturday and is checked on its own: each new week starts from zero.",
+        "Average production correlation and the data field and operator limits count only the alphas you submit that week.",
+        "The data field and operator limits apply to every single alpha, not just your average.",
+        "Miss the baseline in any week and your account is banned. The team mentor's decision is final.",
+      ],
+    },
   },
   {
     id: "20-day-challenge",
@@ -218,6 +235,13 @@ export const MILESTONES: Milestone[] = [
       },
     ],
     board: "target",
+    frozen: {
+      reminders: [
+        "Submit on 20 different days between 7 November and 31 December. The days don't need to be in a row.",
+        "Keep your average self-correlation below 0.7: make each alpha different from your others.",
+        "The data field and operator limits apply to every single alpha, not just your average.",
+      ],
+    },
   },
   {
     id: "low-corr-sprint",
