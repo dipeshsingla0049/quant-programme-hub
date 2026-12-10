@@ -5,6 +5,7 @@ import r20261130 from "./2026-11-30.json";
 import r20261201 from "./2026-12-01.json";
 import r20261202 from "./2026-12-02.json";
 import r20261205 from "./2026-12-05.json";
+import r20261209 from "./2026-12-09.json";
 
-const reports = [r20261129, r20261130, r20261201, r20261202, r20261205] as RawReport[];
+const reports = [r20261129, r20261130, r20261201, r20261202, r20261205, r20261209] as RawReport[];
 export default reports;
