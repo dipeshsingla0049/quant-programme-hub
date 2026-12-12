@@ -5,7 +5,7 @@ import { TodayMarker } from "@/components/TodayMarker";
 import { formatDay, formatDayRange } from "@/lib/format";
 import { BASELINE_START, MILESTONES, PERIOD_DAYS, PROGRAMME_START, type Milestone } from "@/lib/milestones";
 import { addDays, countOf, getStandings, ruleTarget } from "@/lib/standings";
-import { ASI_POWERPOOL } from "@/lib/contests";
+import { ASI_POWERPOOL, CHINA_ALPHA, type Contest } from "@/lib/contests";
 
 /** One line on where things stand, for the milestone's card. */
 function liveLine(m: Milestone): React.ReactNode {
@@ -38,12 +38,17 @@ function liveLine(m: Milestone): React.ReactNode {
   );
 }
 
+/** Milestones whose pages were taken down (12 Dec): no card, no timeline row. Their data and rules stay in lib/. */
+const REMOVED = new Set<string>(["weekly-baseline", "20-day-challenge"]);
 /** Milestones whose card the landing page no longer shows (their pages stay). */
-const HIDDEN_CARDS = new Set<string>(["low-corr-sprint"]);
+const HIDDEN_CARDS = new Set<string>(["low-corr-sprint", ...REMOVED]);
+const LIVE_MILESTONES = MILESTONES.filter((m) => !REMOVED.has(m.id));
 
-/** The card for a contest the site shows but doesn't track (no leaderboard). */
-function ContestCard() {
-  const c = ASI_POWERPOOL;
+/** Contests the site shows outside lib/milestones.ts, newest last. */
+const CONTESTS: Contest[] = [ASI_POWERPOOL, CHINA_ALPHA];
+
+/** The card for a contest kept in lib/contests.ts. */
+function ContestCard({ c }: { c: Contest }) {
   return (
     <Link
       href={`/${c.id}`}
@@ -54,7 +59,7 @@ function ContestCard() {
           {c.name} <MilestoneBadge badge={{ text: c.badge, tone: "gold" }} />
         </h3>
         <span className="rounded border border-line-2 bg-panel-2 px-2 py-0.5 text-[11px] tabular-nums text-muted">
-          {formatDayRange(c.start, c.end)}
+          {c.dateLabel ?? formatDayRange(c.start, c.end)}
         </span>
       </div>
 
@@ -77,7 +82,7 @@ function ContestCard() {
       <div className="min-h-5 flex-1" />
       <p className="mt-5 text-xs font-medium text-muted">{c.note}</p>
       <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-gold">
-        See the leaderboard
+        {c.cta ?? "See the leaderboard"}
         <ArrowRight size={14} className="transition group-hover:translate-x-0.5" />
       </span>
     </Link>
@@ -86,8 +91,10 @@ function ContestCard() {
 
 export function MilestoneCards() {
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
-      <ContestCard />
+    <div className="grid gap-4 lg:grid-cols-2">
+      {CONTESTS.map((c) => (
+        <ContestCard key={c.id} c={c} />
+      ))}
       {MILESTONES.filter((m) => !HIDDEN_CARDS.has(m.id)).map((m) => {
         const stakes = !!m.stakes;
         // A milestone that has ended turns teal, the site's colour for "completed".
@@ -165,11 +172,11 @@ export function MilestoneCards() {
 
 /** All milestone windows on one axis from the programme start to the last end date. */
 export function MilestoneTimeline() {
-  const last = [...MILESTONES.map((m) => m.end), ASI_POWERPOOL.end].reduce<string>((d, e) => (e && e > d ? e : d), PROGRAMME_START);
+  const last = [...LIVE_MILESTONES.map((m) => m.end), ...CONTESTS.map((c) => c.end)].reduce<string>((d, e) => (e && e > d ? e : d), PROGRAMME_START);
   const days = Math.round((Date.parse(last) - Date.parse(PROGRAMME_START)) / 86_400_000) + 1;
   const pct = (day: string) => ((Date.parse(day) - Date.parse(PROGRAMME_START)) / 86_400_000 / days) * 100;
   const ticks: string[] = [];
-  // 7 Nov, then the Baseline weeks: every PERIOD_DAYS from 22 Nov.
+  // 7 Nov, then one tick a week (Sunday) from 22 Nov.
   ticks.push(PROGRAMME_START);
   for (let d = BASELINE_START; d <= last; d = addDays(d, PERIOD_DAYS)) ticks.push(d);
 
@@ -177,7 +184,7 @@ export function MilestoneTimeline() {
     <div className="rounded-2xl border border-line bg-panel/60 p-5 sm:p-6">
       <h3 className="text-sm font-semibold text-fg">Timeline</h3>
       <div className="mt-8 space-y-4">
-        {MILESTONES.map((m, i) => {
+        {LIVE_MILESTONES.map((m, i) => {
           const end = m.end ?? last;
           const left = pct(m.start);
           const width = pct(addDays(end, 1)) - left;
@@ -206,21 +213,23 @@ export function MilestoneTimeline() {
             </div>
           );
         })}
-        {/* The ASI PowerPool contest: shown on the timeline, though it has no leaderboard. */}
-        <div className="grid items-center gap-x-4 gap-y-1.5 sm:grid-cols-[10rem_1fr]">
-          <Link href={`/${ASI_POWERPOOL.id}`} className="text-sm text-fg hover:text-gold">
-            ASI PowerPool Challenge
-          </Link>
-          <div className="relative h-7 rounded bg-panel-2">
-            <div
-              className="absolute inset-y-0 flex items-center overflow-hidden rounded bg-gold/20 px-2 text-[11px] font-medium text-gold"
-              style={{ left: `${pct(ASI_POWERPOOL.start)}%`, width: `${pct(addDays(ASI_POWERPOOL.end, 1)) - pct(ASI_POWERPOOL.start)}%` }}
-            >
-              <span className="truncate">{formatDayRange(ASI_POWERPOOL.start, ASI_POWERPOOL.end)}</span>
+        {/* Contests from lib/contests.ts. */}
+        {CONTESTS.map((c, i) => (
+          <div key={c.id} className="grid items-center gap-x-4 gap-y-1.5 sm:grid-cols-[10rem_1fr]">
+            <Link href={`/${c.id}`} className="text-sm text-fg hover:text-gold">
+              {c.name.replace(/^NST /, "").replace("Region Thematic ", "")}
+            </Link>
+            <div className="relative h-7 rounded bg-panel-2">
+              <div
+                className="absolute inset-y-0 flex items-center overflow-hidden rounded bg-gold/20 px-2 text-[11px] font-medium text-gold"
+                style={{ left: `${pct(c.start)}%`, width: `${pct(addDays(c.end, 1)) - pct(c.start)}%` }}
+              >
+                <span className="truncate">{c.dateLabel ?? formatDayRange(c.start, c.end)}</span>
+              </div>
+              <TodayMarker from={PROGRAMME_START} days={days} label={LIVE_MILESTONES.length === 0 && i === 0} />
             </div>
-            <TodayMarker from={PROGRAMME_START} days={days} label={false} />
           </div>
-        </div>
+        ))}
       </div>
 
       {/* Date axis, aligned with the bars. */}
