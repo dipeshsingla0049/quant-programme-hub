@@ -49,10 +49,10 @@ export default async function HomePage() {
               December milestones
             </h2>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-              Baseline to Stay and the $120 Challenge run from November, and the ASI Region Thematic PowerPool
-              Challenge runs 28 November to 20 December. Each has its own window, rules and reward. The ASI
-              PowerPool standings update daily. The Baseline to Stay and $120 Challenge pages are no longer updated:
-              their rules still apply, so check your own BRAIN profile for your latest numbers.
+              The ASI Region Thematic PowerPool Challenge runs 28 November to 20 December, and its standings update
+              daily. The new NST China Alpha Challenge runs alongside WorldQuant's China competition until 4 January:
+              check your after-cost combo IR on the WorldQuant BRAIN China leaderboard. Each has its own rules and
+              prizes.
             </p>
           </div>
         </div>
