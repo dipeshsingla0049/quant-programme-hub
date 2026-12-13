@@ -43,6 +43,23 @@ const rewardsProgramme: RewardsProgramme = {
       },
     },
     {
+      id: "mumbai-office-visit",
+      title: "Sponsored Office Visit (Mumbai)",
+      summary:
+        "The top 30 students in the course, based on performance up to the end of February, will visit the WorldQuant office in Mumbai on a sponsored trip.",
+      criteria: [
+        {
+          heading: "Who's chosen",
+          items: [{ label: "Top 30 students in the course" }],
+        },
+        {
+          heading: "How you're selected",
+          items: [{ label: "Performance in the course up to the end of February 2027" }],
+        },
+      ],
+      reward: "Sponsored visit to the WorldQuant office, Mumbai",
+    },
+    {
       id: "goa-trip",
       title: "Sponsored Goa Trip",
       summary: "A sponsored trip to Goa for the programme's top performers.",

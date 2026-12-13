@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { getOpportunity } from "@/lib/data";
 import type { Opportunity } from "@/lib/types";
 
-/** Full page for one reward: Goa Trip or QRAP Internship Elective. */
+/** Full page for one reward: Mumbai Office Visit, Goa Trip or QRAP Internship Elective. */
 export async function OpportunityView({ id }: { id: Opportunity["id"] }) {
   const o = await getOpportunity(id);
   if (!o) notFound();

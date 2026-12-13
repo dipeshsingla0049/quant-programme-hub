@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Briefcase, MapPin, Trophy } from "@/components/icons";
+import { ArrowRight, Briefcase, Building, MapPin, Trophy } from "@/components/icons";
 import { MilestoneCards, MilestoneTimeline } from "@/components/MilestoneOverview";
 import type { Opportunity } from "@/lib/types";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -9,6 +9,7 @@ import { formatDay } from "@/lib/format";
 import { asiReportDate } from "@/lib/asiPowerpool";
 
 const OPPORTUNITY_ICON: Record<Opportunity["id"], typeof MapPin> = {
+  "mumbai-office-visit": Building,
   "goa-trip": MapPin,
   "qrap-elective": Briefcase,
 };

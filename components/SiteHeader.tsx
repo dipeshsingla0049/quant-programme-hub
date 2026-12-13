@@ -9,6 +9,7 @@ const NAV = [
   { href: "/asi-powerpool-challenge", label: "ASI PP ($200)" },
   { href: "/china-alpha-challenge", label: "China Alpha ($75)" },
   { href: "/low-corr-sprint", label: "Low-Corr Sprint ($50)" },
+  { href: "/mumbai-office-visit", label: "Sponsored Office Visit (Mumbai)" },
   { href: "/goa-trip", label: "Sponsored Goa Trip" },
 ];
 
