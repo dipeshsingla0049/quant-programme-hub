@@ -23,6 +23,7 @@ npm run typecheck
 | `/weekly-baseline` | **Baseline to Stay**: minimum every week to keep your account (4 days, 1,500 simulations, ≤ 4 fields and ≤ 8 operators per alpha, avg prod corr < 0.8, all on that week's alphas only). A fresh start from 22 Nov: week 1 is 22–28 Nov, then every 7 days. Green completed this period, blue on track, yellow at risk, red very behind or breaking a rule |
 | `/20-day-challenge` | **$120 Challenge**: submit on 20 different days by 31 Dec. Green eligible, blue on track, red not eligible right now, grey not started |
 | `/low-corr-sprint` | **Low-Corr Sprint ($50 Challenge)**: 7–21 Nov. Everyone with 2+ alphas ranked by lowest avg prod corr, top 10 in gold; 10 alphas needed to be eligible for $50 |
+| `/mumbai-office-visit` | **Sponsored Office Visit (Mumbai)**: top 30 students in the course, on performance up to the end of February, visit the WorldQuant office in Mumbai |
 | `/goa-trip` | Sponsored Goa Trip. "To be unlocked" until criteria are added |
 | `/qrap-elective` | **QRAP Internship Elective (Jan to May 2027, $2,000–$8,000)**: top 40 from NST-RU and top 30 from NST-ADYPU (2nd and 3rd year), chosen on QCAP performance 40%, December test 40%, interview 20%. Also hosts the BRAIN Genius FAQ (`/master`, `/qrap-internship` and `/faq` redirect here) |
 | `/activities` | Calendar grouped by month (`/activities/calendar.ics` is a subscribable feed) |

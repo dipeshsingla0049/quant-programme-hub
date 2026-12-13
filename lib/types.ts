@@ -49,7 +49,7 @@ export interface CriteriaGroup {
 
 export interface Opportunity {
   /** Also the page route: /<id>. */
-  id: "goa-trip" | "qrap-elective";
+  id: "mumbai-office-visit" | "goa-trip" | "qrap-elective";
   title: string;
   summary: string;
   /** Empty until the programme team publishes the criteria. */
